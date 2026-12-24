@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home for Christmas ($HOME)</title>
+<meta name="claude:search" content="A coin website for Home for Christmas ($HOME), a pump.fun charity memecoin whose creator fees go to St. Jude Children's Research Hospital. Opens with a short Christmas Eve intro, then a snowy night house, a live countdown to Christmas morning, why St. Jude, how fees reach it and a donation total.">
+<meta name="description" content="Thousands of kids with cancer won't be home for Christmas. $HOME sends its creator fees to St. Jude Children's Research Hospital.">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:image" content="banner.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script>
+/* ===== EDIT THESE ONLY ===== */
+window.HOME_CONFIG = {
+  CA: "",                                 // contract address (leave "" before launch)
+  X_URL: "",                              // e.g. "https://x.com/yourhandle"
+  DONATE_GG_URL: "https://www.donate.gg", // the coin's donate.gg page once it exists
+  RAISED_USD: 0                           // total sent to St. Jude so far
+};
+/* =========================== */
+</script>
+<style>
+:root{--night:#101734;--night2:#1c2550;--deep:#0c1229;--snow:#f4f6ff;--mist:#aab3d8;--glow:#ffc76a;--line:rgba(244,246,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{background:var(--night);color:var(--snow)}
+body{font:17px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px;border-radius:4px}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05}
+.wrap{width:100%;max-width:1140px;margin:0 auto;padding-inline:24px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#snow{display:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<style>
+#intro{position:fixed;inset:0;z-index:20;background:var(--deep);display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer;transition:opacity 1.2s ease,visibility 1.2s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro p{font-family:"Young Serif",Georgia,serif;font-size:clamp(30px,5.5vw,60px);line-height:1.15;opacity:0;transform:translateY(8px);transition:opacity 1s ease,transform 1s ease}
+#intro p.on{opacity:1;transform:none}
+#intro p.dim{color:var(--mist)}
+#intro .lines{display:grid;gap:18px}
+#intro small{position:absolute;bottom:28px;left:0;right:0;color:var(--mist);font-size:14px}
+</style>
+<div id="intro" role="button" tabindex="0" aria-label="Skip intro">
+  <div class="lines">
+    <p>It's Christmas Eve.</p>
+    <p class="dim">Most kids are home tonight.</p>
+    <p>Some aren't.</p>
+  </div>
+  <small>Tap to skip</small>
+</div>
+
+<main>
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-top:28px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700}
+.brand img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+.top a.x{font-size:15px;text-decoration:none;border:1px solid var(--line);padding:8px 16px;border-radius:999px}
+.top a.x:hover{border-color:var(--glow)}
+.nav{display:flex;gap:8px}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding-block:40px}
+h1{font-size:clamp(56px,8.5vw,112px);letter-spacing:-.02em}
+.lede{margin-top:24px;font-size:clamp(18px,2vw,21px);max-width:36ch;color:var(--mist)}
+.lede b{color:var(--snow)}
+.count{margin-top:30px;display:flex;gap:14px;flex-wrap:wrap}
+.count div{background:var(--night2);border-radius:14px;padding:12px 16px;text-align:center;min-width:76px}
+@media (max-width:480px){.count{gap:8px}.count div{flex:1;min-width:0;padding:10px 4px}.count b{font-size:26px}}
+.count b{display:block;font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;color:var(--glow)}
+.count span{font-size:13px;color:var(--mist)}
+.countlabel{margin-top:12px;font-size:15px;color:var(--mist)}
+.actions{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;background:var(--glow);color:#241a05;text-decoration:none;padding:14px 24px;border-radius:12px;font-weight:700}
+.btn:hover{background:#ffd78f}
+.ca{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 16px;max-width:100%}
+.ca code{font-family:inherit;font-size:15px;color:var(--mist);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+.ca button{background:var(--night2);color:var(--snow);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}
+.hero{position:relative;background:#0f1a3d url(banner.jpg) right bottom/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,26,61,.96) 0%,rgba(15,26,61,.85) 34%,rgba(15,26,61,0) 62%);pointer-events:none}
+.hero>*{position:relative}
+.split{grid-template-columns:minmax(0,560px) 1fr}
+.mobart{display:none}
+@media (max-width:820px){.hero{background:var(--night)}.hero::before{display:none}.split{grid-template-columns:1fr;gap:20px;padding-block:20px}.mobart{display:block;order:-1;width:100%;max-width:440px;margin:0 auto;border-radius:20px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><img src="icon.jpg" alt=""><span>$HOME</span></div>
+      <nav class="nav"><a class="x" href="#why">Why St. Jude</a><a class="x" id="xLink" href="#" target="_blank" rel="noopener">Follow on X</a></nav>
+    </div>
+  </div>
+  <div class="wrap split">
+    <div>
+      <h1>Home for Christmas</h1>
+      <p class="lede">Tonight, thousands of kids with cancer are spending Christmas in a hospital bed. <b>$HOME sends its creator fees to St. Jude Children's Research Hospital</b> to help get them home, this Christmas and every one after.</p>
+      <div class="count" id="count" aria-live="off">
+        <div><b id="cd">0</b><span>days</span></div>
+        <div><b id="ch">0</b><span>hours</span></div>
+        <div><b id="cm">0</b><span>minutes</span></div>
+        <div><b id="cs">0</b><span>seconds</span></div>
+      </div>
+      <p class="countlabel" id="countLabel">until Christmas morning</p>
+      <div class="actions">
+        <a class="btn" id="buyLink" href="https://pump.fun" target="_blank" rel="noopener">Buy on pump.fun</a>
+        <div class="ca"><code id="caText">CA coming soon</code><button id="copyBtn" type="button">Copy</button></div>
+      </div>
+    </div>
+    <img class="mobart" src="icon.jpg" alt="A snowy house at night with a child looking out of a glowing window">
+  </div>
+</header>
+
+<style>
+section.block{padding:100px 0}
+section.block+section.block{border-top:1px solid var(--line)}
+h2{font-size:clamp(34px,4.6vw,52px);max-width:18ch}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;margin-top:44px}
+.why p{color:var(--mist);margin-bottom:16px;max-width:58ch}
+.why p b{color:var(--snow)}
+.facts{display:grid;gap:26px}
+.facts div{border-left:3px solid var(--glow);padding-left:18px}
+.facts h3{font-size:19px;font-weight:700;margin-bottom:4px}
+.facts p{margin:0;font-size:16px}
+@media (max-width:820px){.why{grid-template-columns:1fr;gap:32px}section.block{padding:72px 0}}
+</style>
+<section class="block" id="why">
+  <div class="wrap">
+    <h2>Why St. Jude</h2>
+    <div class="why">
+      <div>
+        <p><b>Most charity coin money never arrives.</b> pump.fun charity coins send creator fees to charities through donate.gg. The catch: most of the charities listed there have never touched their wallet. The money just sits there.</p>
+        <p><b>St. Jude is different.</b> They've claimed their funds before, they've received donate.gg donations, and they've publicly thanked donate.gg for its support. When $HOME sends fees to St. Jude, it reaches the kids.</p>
+      </div>
+      <div class="facts">
+        <div><h3>No bill. Ever.</h3><p>Families never receive a bill from St. Jude for treatment, travel, housing or food, so they can focus on their child.</p></div>
+        <div><h3>A home near the hospital</h3><p>Families who travel in stay for free in St. Jude housing, so even when a kid can't be home, the family can be together.</p></div>
+        <div><h3>From 20% to more than 80%</h3><p>Since opening in 1962, St. Jude has helped push the US childhood cancer survival rate from 20% to more than 80%, and it shares what it learns with doctors everywhere.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.flow{list-style:none;margin-top:52px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));counter-reset:s}
+.flow li{counter-increment:s;padding:24px 22px 0 0;border-top:2px solid var(--night2);position:relative}
+.flow li::before{content:counter(s);position:absolute;top:-15px;left:0;width:28px;height:28px;border-radius:50%;background:var(--glow);color:#241a05;font-weight:700;font-size:15px;display:grid;place-items:center}
+.flow b{display:block;margin:8px 0 6px}
+.flow span{color:var(--mist);font-size:16px}
+@media (max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}}
+</style>
+<section class="block">
+  <div class="wrap">
+    <h2>How your trade reaches St. Jude</h2>
+    <ol class="flow">
+      <li><b>You trade $HOME</b><span>Every buy and sell on pump.fun earns a creator fee.</span></li>
+      <li><b>Fees go to charity</b><span>$HOME is a pump.fun Charity Coin, so fees route automatically.</span></li>
+      <li><b>donate.gg converts</b><span>donate.gg turns the SOL into dollars and keeps a 10% processing fee.</span></li>
+      <li><b>St. Jude receives</b><span>The rest lands with St. Jude Children's Research Hospital.</span></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.total{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;background:var(--night2);border-radius:24px;padding:44px}
+.total .num{font-family:"Young Serif",Georgia,serif;font-size:clamp(52px,8vw,96px);line-height:1;color:var(--glow)}
+.total p{color:var(--mist);margin-top:10px}
+.total a.btn{white-space:nowrap}
+@media (max-width:600px){.total{padding:28px}}
+</style>
+<section class="block">
+  <div class="wrap">
+    <div class="total">
+      <div>
+        <div class="num" id="raised">$0</div>
+        <p>sent to St. Jude so far</p>
+      </div>
+      <a class="btn" id="donateLink" href="https://www.donate.gg" target="_blank" rel="noopener">Check it on donate.gg</a>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:44px 0 60px;color:var(--mist);font-size:14px}
+footer p{max-width:72ch;margin-bottom:10px}
+</style>
+<footer>
+  <div class="wrap">
+    <p>$HOME is a community memecoin. It is not made by, endorsed by or affiliated with St. Jude Children's Research Hospital. Creator fees are routed to St. Jude through pump.fun's Charity Coin feature and donate.gg.</p>
+    <p>Memecoins are risky and can go to zero. Nothing here is financial advice.</p>
+  </div>
+</footer>
+</main>
+
+<script>
+{
+  const C = window.HOME_CONFIG || {};
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // intro
+  const intro = $("intro"), lines = [...intro.querySelectorAll("p")];
+  let timers = [];
+  const closeIntro = () => { timers.forEach(clearTimeout); intro.classList.add("gone"); };
+  if (reduce) { intro.remove(); }
+  else {
+    lines.forEach((p, i) => timers.push(setTimeout(() => p.classList.add("on"), 400 + i * 1300)));
+    timers.push(setTimeout(closeIntro, 400 + lines.length * 1300 + 1200));
+    intro.addEventListener("click", closeIntro);
+    intro.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") closeIntro(); });
+  }
+
+  // links + CA
+  const ca = (C.CA || "").trim();
+  if (ca) { $("caText").textContent = ca; $("buyLink").href = "https://pump.fun/coin/" + ca; }
+  const copyBtn = $("copyBtn");
+  copyBtn.addEventListener("click", async () => {
+    if (!ca) { copyBtn.textContent = "Not live yet"; }
+    else { try { await navigator.clipboard.writeText(ca); copyBtn.textContent = "Copied"; } catch (e) { copyBtn.textContent = "Select it"; } }
+    setTimeout(() => copyBtn.textContent = "Copy", 1600);
+  });
+  if (C.X_URL) $("xLink").href = C.X_URL; else $("xLink").style.display = "none";
+  if (C.DONATE_GG_URL) $("donateLink").href = C.DONATE_GG_URL;
+  const raised = Math.max(0, Number(C.RAISED_USD) || 0);
+  $("raised").textContent = "$" + raised.toLocaleString("en-US", { maximumFractionDigits: 0 });
+
+  // countdown to Christmas morning (local time); after Christmas Day, counts to next year
+  const tick = () => {
+    const now = new Date();
+    let y = now.getFullYear();
+    let target = new Date(y, 11, 25, 0, 0, 0);
+    const label = $("countLabel");
+    if (now.getMonth() === 11 && now.getDate() === 25) {
+      $("count").style.display = "none"; label.textContent = "It's Christmas Day. Thank you for helping get them home."; return;
+    }
+    if (now > target) target = new Date(y + 1, 11, 25);
+    label.textContent = target.getFullYear() === y && now.getMonth() === 11 ? "until Christmas morning" : "until next Christmas";
+    $("count").style.display = "";
+    let s = Math.max(0, Math.floor((target - now) / 1000));
+    $("cd").textContent = Math.floor(s / 86400); s %= 86400;
+    $("ch").textContent = Math.floor(s / 3600); s %= 3600;
+    $("cm").textContent = Math.floor(s / 60);
+    $("cs").textContent = s % 60;
+  };
+  tick(); setInterval(tick, 1000);
+
+
+  // snow
+  if (!reduce) {
+    const cv = $("snow"), cx = cv.getContext("2d"), flakes = [];
+    const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
+    size(); addEventListener("resize", size);
+    for (let n = 0; n < 90; n++) flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: Math.random() * 2 + .6, s: Math.random() * .6 + .25, d: Math.random() * 6.28 });
+    const loop = () => {
+      cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "rgba(244,246,255,.75)";
+      for (const f of flakes) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3; if (f.y > cv.height) { f.y = -4; f.x = Math.random() * cv.width; } cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill(); }
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+}
+</script>
+</body>
+</html>
